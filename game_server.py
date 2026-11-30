@@ -94,6 +94,8 @@ class GameHandler(SimpleHTTPRequestHandler):
             data["feast_reply_max"] = FEAST_REPLY_MAX
             data["sandbox"] = self.sandbox
             self.send_json(data)
+        elif self.path == "/api/feast-photo":
+            self.serve_feast_photo()
         elif self.path == "/api/exchange":
             self.send_json(self.db.exchange_state(self.headers.get("X-Token")))
         elif self.path == "/api/practice/state":
@@ -116,6 +118,24 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.send_json(self.admin_people(caller["id"]))
         else:
             super().do_GET()
+
+    def serve_feast_photo(self) -> None:
+        """Serve the photo beside the active database to eligible feast viewers."""
+        token = self.headers.get("X-Token")
+        if not token or self.db.state(token)["feast_messages"] is None:
+            self.send_json({"result": "not_found"}, 404)
+            return
+        try:
+            photo = self.db.db_path.with_name("合照.jpg").read_bytes()
+        except OSError:
+            self.send_json({"result": "not_found"}, 404)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "image/jpeg")
+        self.send_header("Content-Length", str(len(photo)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(photo)
 
     def user_password(self) -> str:
         """Return the current password for non-admins (settings.user_password, else the default)."""

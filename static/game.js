@@ -641,7 +641,7 @@
     // 登入的人被管理者刪掉了：回登入頁
     if (token() && !data.me && !wallEl.hidden) return backToLogin();
     if (data.me) me = data.me;
-    window.FeastFinale.render(stage === "feast" && data.me ? data.feast_messages : null);
+    window.FeastFinale.render(stage === "feast" && data.me ? data.feast_messages : null, token());
     exchangeStarted = stage === "exchange" && data.exchange_started === true;
     exchangeBtn.hidden = !(exchangeStarted && data.me);
     exchangeStartBtn.hidden = !(stage === "exchange" && !exchangeStarted && data.me && data.me.is_admin);

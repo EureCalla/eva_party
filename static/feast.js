@@ -4,6 +4,7 @@
   const wall = document.getElementById("wall");
   const screen = document.getElementById("feast-finale");
   const photo = document.getElementById("feast-photo");
+  const realPhoto = document.getElementById("feast-real-photo");
   const comments = document.getElementById("feast-photo-comments");
   const empty = document.getElementById("feast-photo-empty");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -18,6 +19,8 @@
   let elapsed = 0;
   let availableAt = [];
   let moving = [];
+  let photoRequest = null;
+  let photoUrl = null;
 
   function replyElement(reply) {
     const item = document.createElement("p");
@@ -76,19 +79,50 @@
     else frame = requestAnimationFrame(tick);
   }
 
-  function render(messages) {
+  function clearPhoto() {
+    if (photoRequest) photoRequest.abort();
+    photoRequest = null;
+    realPhoto.hidden = true;
+    realPhoto.removeAttribute("src");
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photoUrl = null;
+  }
+
+  async function loadPhoto(token) {
+    const request = new AbortController();
+    photoRequest = request;
+    try {
+      const response = await fetch("/api/feast-photo", {
+        headers: { "X-Token": token },
+        signal: request.signal,
+      });
+      if (!response.ok) return;
+      const image = await response.blob();
+      if (photoRequest !== request) return;
+      photoUrl = URL.createObjectURL(image);
+      realPhoto.src = photoUrl;
+      await realPhoto.decode();
+      if (photoRequest === request) realPhoto.hidden = false;
+    } catch {
+      if (photoRequest === request) clearPhoto();
+    }
+  }
+
+  function render(messages, token) {
     const visible = Array.isArray(messages);
     const wasVisible = !screen.hidden;
     screen.hidden = !visible;
     wall.classList.toggle("feast-finale-open", visible);
     if (!visible) {
       if (wasVisible) {
+        clearPhoto();
         replies = [];
         signature = "";
         resetComments();
       }
       return;
     }
+    if (!wasVisible && token) loadPhoto(token);
     empty.hidden = messages.length > 0;
     const updated = JSON.stringify(messages);
     if (wasVisible && updated === signature) return;
