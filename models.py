@@ -102,6 +102,7 @@ class GameDB:
 
     def __init__(self, db_path: Path) -> None:
         """Open the database and create tables if needed."""
+        self.db_path = Path(db_path).absolute()
         self.conn = sqlite3.connect(str(db_path), check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")

@@ -672,15 +672,24 @@ body.scene-cover #scene { object-fit: cover; }
   transform: translate(-50%, -50%) rotate(-1.82deg);
   overflow: hidden;
 }
+#feast-real-photo {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  background: #151016;
+}
 #feast-photo::before {
   position: absolute;
+  z-index: 1;
+  pointer-events: none;
   inset: 0;
   background: rgba(21, 16, 22, 0.28);
   content: "";
 }
-#feast-photo-comments { position: absolute; inset: 0; }
+#feast-photo-comments { position: absolute; inset: 0; z-index: 2; }
 #feast-photo-empty {
   position: absolute;
+  z-index: 2;
   inset: 0;
   display: grid;
   place-items: center;
